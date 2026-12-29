@@ -24,6 +24,8 @@ internal data class AppVersionCheckResult(
 internal class AppUpdateRepository {
     private val client = PlanetConfigClient(timeoutMillis = 15_000)
 
+    val isConfigured: Boolean get() = client.isConfigured
+
     suspend fun check(currentVersionCode: Int): AppVersionCheckResult =
         client.get("/v2/config/app-versions/check?platform=android&currentVersionCode=$currentVersionCode")
 }

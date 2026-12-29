@@ -145,6 +145,7 @@ class CSUSTPlanetApplication : Application() {
     }
 
     private fun startMatomo(siteId: Int) {
+        if (!MatomoLifecycleTracker.isConfigured(BuildConfig.MATOMO_URL, siteId)) return
         val lifecycleTracker = MatomoLifecycleTracker(this, siteId) {
             val state = authRepository.state.value
             state.account?.username.takeUnless { state.isSigningOut }
