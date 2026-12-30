@@ -4,21 +4,32 @@ import android.os.Build
 import com.zhelearn.csustplanet.BuildConfig
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.URI
+import java.net.URISyntaxException
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 internal class PlanetConfigClient(
-    private val host: String = BuildConfig.PLANET_API_HOST,
+    host: String = BuildConfig.PLANET_API_HOST,
     private val timeoutMillis: Int = 0,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val userAgent =
         "CSUSTPlanet/${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID}; build:${BuildConfig.VERSION_CODE}; Android ${Build.VERSION.RELEASE})"
+    internal val normalizedHost: String? = try {
+        URI(host.trim()).takeIf { uri ->
+            (uri.scheme.equals("https", ignoreCase = true) || uri.scheme.equals("http", ignoreCase = true)) &&
+                !uri.host.isNullOrBlank()
+        }?.toASCIIString()?.trimEnd('/')
+    } catch (_: URISyntaxException) {
+        null
+    }
 
     suspend inline fun <reified T> get(path: String): T = withContext(Dispatchers.IO) {
-        val connection = URL("${host.trimEnd('/')}$path").openConnection() as HttpURLConnection
+        val baseUrl = normalizedHost ?: throw IOException("Planet API host is not configured")
+        val connection = URL("$baseUrl$path").openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = timeoutMillis
             connection.readTimeout = timeoutMillis

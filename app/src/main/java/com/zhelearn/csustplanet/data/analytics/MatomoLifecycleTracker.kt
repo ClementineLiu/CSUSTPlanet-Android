@@ -5,6 +5,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.zhelearn.csustplanet.BuildConfig
+import java.net.URI
+import java.net.URISyntaxException
 import org.matomo.sdk.Matomo
 import org.matomo.sdk.QueryParams
 import org.matomo.sdk.Tracker
@@ -22,7 +24,9 @@ internal class MatomoLifecycleTracker(
     fun setEnabled(enabled: Boolean) {
         if (enabled) {
             if (tracker != null) return
-            val instance = TrackerBuilder(BuildConfig.MATOMO_URL, siteId, "CSUSTPlanet Android")
+            val apiUrl = normalizedHttpUrl(BuildConfig.MATOMO_URL) ?: return
+            if (siteId <= 0) return
+            val instance = TrackerBuilder(apiUrl, siteId, "CSUSTPlanet Android")
                 .build(Matomo.getInstance(application))
                 .setDispatchInterval(10_000L)
             instance.isOptOut = false
@@ -49,16 +53,34 @@ internal class MatomoLifecycleTracker(
     private fun trackLifecycle(tracker: Tracker, action: String) {
         val event = TrackHelper.track().event("Lifecycle", action).build()
         event.set(QueryParams.USER_ID, currentUserId())
-        CustomDimension.setDimension(
-            event,
-            BuildConfig.MATOMO_APP_VERSION_DIMENSION_ID,
-            "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-        )
-        CustomDimension.setDimension(
-            event,
-            BuildConfig.MATOMO_APP_ENVIRONMENT_DIMENSION_ID,
-            if (BuildConfig.DEBUG) "Debug" else "Release",
-        )
+        if (BuildConfig.MATOMO_APP_VERSION_DIMENSION_ID > 0) {
+            CustomDimension.setDimension(
+                event,
+                BuildConfig.MATOMO_APP_VERSION_DIMENSION_ID,
+                "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            )
+        }
+        if (BuildConfig.MATOMO_APP_ENVIRONMENT_DIMENSION_ID > 0) {
+            CustomDimension.setDimension(
+                event,
+                BuildConfig.MATOMO_APP_ENVIRONMENT_DIMENSION_ID,
+                if (BuildConfig.DEBUG) "Debug" else "Release",
+            )
+        }
         tracker.track(event)
+    }
+
+    companion object {
+        fun isConfigured(url: String, siteId: Int): Boolean =
+            siteId > 0 && normalizedHttpUrl(url) != null
+
+        private fun normalizedHttpUrl(raw: String): String? = try {
+            URI(raw.trim()).takeIf { uri ->
+                (uri.scheme.equals("https", ignoreCase = true) || uri.scheme.equals("http", ignoreCase = true)) &&
+                    !uri.host.isNullOrBlank()
+            }?.toASCIIString()
+        } catch (_: URISyntaxException) {
+            null
+        }
     }
 }
