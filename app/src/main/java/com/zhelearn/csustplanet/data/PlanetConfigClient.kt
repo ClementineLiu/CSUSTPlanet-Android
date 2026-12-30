@@ -26,7 +26,6 @@ internal class PlanetConfigClient(
     } catch (_: URISyntaxException) {
         null
     }
-    val isConfigured: Boolean get() = normalizedHost != null
 
     suspend inline fun <reified T> get(path: String): T = withContext(Dispatchers.IO) {
         val baseUrl = normalizedHost ?: throw IOException("Planet API host is not configured")

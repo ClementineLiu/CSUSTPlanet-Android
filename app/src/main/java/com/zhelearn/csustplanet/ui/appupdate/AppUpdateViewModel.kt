@@ -61,7 +61,7 @@ internal class AppUpdateViewModel(
     }
 
     fun check(manual: Boolean = false) {
-        if (!repository.isConfigured || mutableState.value.checking) return
+        if (mutableState.value.checking) return
         mutableState.update { it.copy(checking = true, upToDateNotice = false) }
         viewModelScope.launch {
             try {

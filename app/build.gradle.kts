@@ -53,14 +53,13 @@ android {
     }
 
     signingConfigs {
-        val debugStoreFile = signingProperties.getProperty("debug.storeFile", "signing/debug.p12")
-            .trim()
-            .takeIf { it.isNotEmpty() }
-            ?.let(rootProject::file)
-        if (debugStoreFile != null && debugStoreFile.isFile) {
+        val debugStoreFile = signingProperties.getProperty("debug.storeFile")
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+        if (debugStoreFile != null) {
             getByName("debug") {
                 storeType = "PKCS12"
-                storeFile = debugStoreFile
+                storeFile = rootProject.file(debugStoreFile)
                 storePassword = signingProperties.getProperty("debug.storePassword", "android")
                 keyAlias = signingProperties.getProperty("debug.keyAlias", "androiddebugkey")
                 keyPassword = signingProperties.getProperty("debug.keyPassword", "android")
