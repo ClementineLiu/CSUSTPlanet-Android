@@ -3,7 +3,6 @@ package com.zhelearn.csustplanet.data.contributors
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -11,7 +10,7 @@ import kotlinx.serialization.json.Json
 internal data class Contributor(
     val url: String,
     val username: String,
-    @SerialName("display_name") val displayName: String? = null,
+    val displayName: String? = null,
 ) {
     val title: String
         get() = displayName?.takeIf { it.isNotBlank() } ?: username
