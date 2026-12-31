@@ -16,6 +16,7 @@ import com.zhelearn.csustplanet.data.mooc.MoocRepository
 import com.zhelearn.csustplanet.data.calendar.SchoolCalendarRepository
 import com.zhelearn.csustplanet.data.calendar.SystemCalendarExporter
 import com.zhelearn.csustplanet.data.campusmap.CampusMapRepository
+import com.zhelearn.csustplanet.data.questionbank.QuestionBankRepository
 import com.zhelearn.csustplanet.data.physics.PhysicsRepository
 import com.zhelearn.csustplanet.data.classrooms.ClassroomRepository
 import com.zhelearn.csustplanet.data.UserPreferencesRepository
@@ -86,6 +87,7 @@ class CSUSTPlanetApplication : Application() {
     internal val schoolCalendarRepository by lazy { SchoolCalendarRepository() }
     internal val systemCalendarExporter by lazy { SystemCalendarExporter(this) }
     internal val campusMapRepository by lazy { CampusMapRepository(this) }
+    internal val questionBankRepository by lazy { QuestionBankRepository(this) }
     internal val moocRepository by lazy { MoocRepository(this, authRepository, moocHelper) }
     internal val electricityRepository: ElectricityRepository by lazy {
         ElectricityRepository(this, authRepository, campusCardHelper) { dormId ->

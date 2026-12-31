@@ -60,6 +60,7 @@ import com.zhelearn.csustplanet.data.mooc.MoocRepository
 import com.zhelearn.csustplanet.data.calendar.SchoolCalendarRepository
 import com.zhelearn.csustplanet.data.calendar.SystemCalendarExporter
 import com.zhelearn.csustplanet.data.campusmap.CampusMapRepository
+import com.zhelearn.csustplanet.data.questionbank.QuestionBankRepository
 import com.zhelearn.csustplanet.data.physics.PhysicsRepository
 import com.zhelearn.csustplanet.ui.features.physics.physicsEntries
 import com.zhelearn.csustplanet.data.classrooms.ClassroomRepository
@@ -99,6 +100,7 @@ import com.zhelearn.csustplanet.ui.components.AppNavigationDrawer
 import com.zhelearn.csustplanet.ui.components.LocalPageBackButtonVisible
 import com.zhelearn.csustplanet.ui.features.FeaturesScreen
 import com.zhelearn.csustplanet.ui.features.campusmap.campusMapEntries
+import com.zhelearn.csustplanet.ui.features.questionbank.questionBankEntries
 import com.zhelearn.csustplanet.ui.features.schedule.ScheduleRoute
 import com.zhelearn.csustplanet.ui.features.chaoxing.chaoxingAssignmentsEntries
 import com.zhelearn.csustplanet.ui.features.chaoxing.ChaoxingAssignmentsRoute
@@ -180,6 +182,7 @@ internal fun CSUSTPlanetApp(
     schoolCalendarRepository: SchoolCalendarRepository,
     systemCalendarExporter: SystemCalendarExporter,
     campusMapRepository: CampusMapRepository,
+    questionBankRepository: QuestionBankRepository,
     announcementRepository: AnnouncementRepository,
     overviewSettingsRepository: OverviewSettingsRepository,
     classroomRepository: ClassroomRepository,
@@ -271,7 +274,7 @@ internal fun CSUSTPlanetApp(
                 courseScheduleRepository, scheduleNotificationCoordinator, courseLiveUpdateCoordinator,
                 electricityRepository,
                 examScheduleRepository, physicsRepository, classroomRepository,
-                schoolCalendarRepository, systemCalendarExporter, campusMapRepository, moocRepository, chaoxingAssignmentsRepository,
+                schoolCalendarRepository, systemCalendarExporter, campusMapRepository, questionBankRepository, moocRepository, chaoxingAssignmentsRepository,
             ) {
                 val goBack = { navigation.goBack(root, drawerVisible) }
                 val provideEntry = entryProvider<NavKey> {
@@ -314,6 +317,7 @@ internal fun CSUSTPlanetApp(
                     examScheduleEntry(examScheduleRepository, systemCalendarExporter, goBack)
                     examQueryEntry(goBack)
                     campusMapEntries(campusMapRepository, stack, goBack)
+                    questionBankEntries(questionBankRepository, stack, goBack)
                     webVpnConverterEntry(goBack)
                     electricityRechargeEntry(auth, { authState.account != null }, connectionMode, goBack)
                     evalEntry(auth, connectionMode, goBack)
